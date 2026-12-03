@@ -1,0 +1,22 @@
+{
+  "name": "seo-skills",
+  "description": "SEO Claude skills for Google Search Console: audit, traffic drop, indexing and keyword research, from your exports. The Ryze AI connector lets Claude read your Search Console and Analytics data without exports.",
+  "owner": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-seo-skills&utm_content=plugin_marketplace_owner"
+  },
+  "plugins": [
+    {
+      "name": "seo-search-console",
+      "source": "./",
+      "version": "1.1.0",
+      "description": "SEO Claude skills for Google Search Console: audit ranked by clicks at stake, traffic drop diagnosis, indexing fixes and keyword research. Works from your exports; nothing changes without your OK."
+    },
+    {
+      "name": "ryze-connector",
+      "source": "./connector",
+      "version": "1.1.0",
+      "description": "Ryze AI remote MCP server for Claude Code (https://connector.get-ryze.ai/mcp): ask about your Search Console and Analytics data without exports."
+    }
+  ]
+}

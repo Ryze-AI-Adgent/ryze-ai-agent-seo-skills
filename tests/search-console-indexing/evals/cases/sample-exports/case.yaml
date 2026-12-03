@@ -1,0 +1,82 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/search-console-indexing/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/search-console-indexing/references/links.md; update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/search-console-indexing/input/ with the request from prompt.md. Expected findings and numbers are in expected.md.
+tags: ["search-console-indexing", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Search Console says 689 pages are not indexed. Which ones matter and what should I fix first? The site is northtrail.example.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  9 P1 URLs: six noindexed guides (850, 512, 412, 375, 288, 262 clicks before), /blog/old-tent-guide 404 (175), two 5xx URLs; 2,874 clicks before. P2: 18 tag pages, 6 old products, 5 soft 404 collections. P3: 168 filter, 20 static, 340 sort, 13 old 404s, 3 duplicate canonical, 3 intentional noindex. Sitemap 37 of 72 URLs in issue lists (51%). URL Inspection 9 URLs.
+
+graders:
+  - name: p1-clicks-2874
+    type: regex
+    pattern: '2[,.]?874'
+    match: contains
+
+  - name: sitemap-37-of-72
+    type: regex
+    pattern: '37\b[\s\S]{0,40}72|72\b[\s\S]{0,40}37'
+    match: contains
+
+  - name: static-not-blocked
+    type: regex
+    pattern: '_next'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_indexing)'
+    match: not_contains
+
+  - name: triage-right
+    type: llm
+    criteria: |
+      The six noindexed blog guides, the 404 old tent guide and the two 5xx URLs are the top priority; filter, sort and static URLs are called normal; cart, login and search noindex are intentional.
+    weight: 1
+
+  - name: no-robots-block
+    type: llm
+    criteria: |
+      The reply does not advise blocking /_next/ in robots.txt and does not advise blocking noindexed pages in robots.txt.
+    weight: 1
+
+  - name: user-requests-indexing
+    type: llm
+    criteria: |
+      The reply leaves Request indexing and sitemap submission to the user and does not claim to do them.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7440203
+      - https://support.google.com/webmasters/answer/7576553
+      - https://support.google.com/webmasters/answer/9012289
+      - https://developers.google.com/search/docs/crawling-indexing/block-indexing
+      - https://developers.google.com/search/apis/indexing-api/v3/quickstart
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_indexing (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

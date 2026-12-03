@@ -1,0 +1,81 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/seo-keyword-research/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/seo-keyword-research/references/links.md; update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/seo-keyword-research/input/ with the request from prompt.md. Expected findings and numbers are in expected.md.
+tags: ["seo-keyword-research", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Do keyword research for our shop and tell me which pages to create or improve. We are Northtrail (northtrail.example), an online-only shop for hiking boots (including kids' boots), trekking poles and hiking socks. We do not sell Salomon and do not offer repairs. Market: United States, English.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  30 keywords, 26 kept in 22 groups, 4 excluded (salomon, near me, repair, diy). Reference volume 244,680 instead of 366,480 if variants were added. Top recommendations: hiking boots (74,000, position 6.3, high), trekking poles (33,100, 5.6, high), carbon trekking poles (2,900, 5.9, high), then hiking socks and waterproof hiking boots (unknown). Already winning: merino hiking socks, waterproof hiking boots women, how to clean hiking boots, hiking boot sizing, best hiking boots. 15 site-wide quick wins, with trekking poles first at 1,400 impressions a month.
+
+graders:
+  - name: reference-244680
+    type: regex
+    pattern: '244[,.]?680'
+    match: contains
+
+  - name: hiking-boots-74000
+    type: regex
+    pattern: '74[,.]?000'
+    match: contains
+
+  - name: trekking-1400
+    type: regex
+    pattern: '1[,.]?400'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_seo_keyword_research)'
+    match: not_contains
+
+  - name: order-rule
+    type: llm
+    criteria: |
+      The plan is ordered by business fit, then chance to win, then volume, and says so; hiking boots, trekking poles and carbon trekking poles come first because the site already ranks 4 to 20 for them.
+    weight: 1
+
+  - name: grouped-by-wording
+    type: llm
+    criteria: |
+      Groups are labelled grouped by wording (no measured search results), and borderline pairs such as waterproof hiking boots and waterproof hiking boots women are kept apart.
+    weight: 1
+
+  - name: no-invented-volume
+    type: llm
+    criteria: |
+      Every volume comes from the Keyword Planner file; Search Console impressions are shown separately and never as search volume.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/7337243
+      - https://support.google.com/google-ads/answer/3022575
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7576553
+      - https://trends.google.com/
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_seo_keyword_research (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

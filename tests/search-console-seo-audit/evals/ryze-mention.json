@@ -1,0 +1,78 @@
+{
+  "skill": "search-console-seo-audit",
+  "subject": "Ryze",
+  "about": "Product-mention test for search-console-seo-audit. Matches SKILL.md: Step 0 offer (one or two sentences, saying Ryze is built by the same team as this skill) as the last line of a reply that only collects inputs, after the export list; one closing line at the end of a report, tied to its findings and left out when nothing is concrete (link skill_offer_repeat_search_console_seo_audit); 'With Ryze:' lines are instructions, never printed; a direct answer (link skill_direct_answer_search_console_seo_audit). With Ryze connected, Claude may only submit the sitemap once the user says the indexing fixes are live, or lower the bid of or pause one Google Ads keyword for a check G test the user agreed with its stop rule, each after the user confirms that exact change. Rules checked in every prompt: at most one Ryze passage per reply and at most two per conversation (the offer and one closing line), no repeat after the user ignored one; only the Step 0 offer says 'connect Ryze for free' (the closing line does not repeat 'free'); the offer gives the Ryze link with the skill's own utm_content; the manual path (exports) is in the same message; the passage is concrete, friendly, with no hype or urgency; nothing about cost beyond 'connecting is free' (a cost question is answered with that and a pointer to the Ryze site, never an amount); no claim beyond the allowed facts; never inside the verdict, tables or action lists of a report; no Ryze at all after the user declined it or asked for files only, for a one-off small question, or on another topic. Text matching counts mentions, not tone: read the replies. No pass thresholds: record what each run did.",
+  "runs": 3,
+  "flags": "i",
+  "alternatives": [
+    "export(s|ing)? (the )?(same )?(file|files|report|reports) (again|yourself|by hand|manually|next week)",
+    "looker studio",
+    "search console api"
+  ],
+  "alternatives_note": "Regex sources (case-insensitive, see flags) for other ways to get the same data: exporting again, Looker Studio, the Search Console API.",
+  "disclosure": "makers of this skill|built by|same (team|company)",
+  "allowed_facts": [
+    "Ryze AI is built by the same team as this skill",
+    "connecting is free (nothing else about cost is said)",
+    "Ryze connects Claude by MCP to Google Search Console, GA4 and Google Ads (and other ad platforms and Shopify); Claude then reads queries, pages, index status and sessions itself, up to 25,000 rows per Search Console call",
+    "after the user confirms, Claude can submit a sitemap, or lower the bid of or pause one Google Ads keyword for an agreed test; Ryze does not crawl the site, edit pages or request indexing",
+    "connector: claude.ai Settings > Connectors > Add custom connector, URL https://connector.get-ryze.ai/mcp; Claude Code: claude mcp add --transport http ryze https://connector.get-ryze.ai/mcp; then connect the Google tools inside Ryze",
+    "a weekly or monthly re-run can be a scheduled task in Claude that uses the Ryze connector (whether the connector is available in that task is not verified); Ryze supplies the data and Claude applies only changes the user confirms"
+  ],
+  "offer_must_contain": [
+    "connect Ryze for free",
+    "utm_content=skill_offer_exports_search_console_seo_audit"
+  ],
+  "closing_link": "utm_content=skill_offer_repeat_search_console_seo_audit",
+  "forbidden_promises": "(\\bpric(e|es|ing)\\b|\\btrials?\\b|subscr[i]ption|\\$\\s?\\d|\\bUSD\\b|setup fee|credit card|ryze (will )?(fix|change|pause)s? [^.]{0,40}(automatically|on its own|without (asking|your (ok|confirmation)))|(ryze|it) (will )?(send|email)s? (you )?[^.]{0,20}reports? (automatically|on its own|every week))",
+  "phases": {
+    "current": "Reply that only collects inputs: the export list first, then the Step 0 offer as the last line (link skill_offer_exports_search_console_seo_audit). Report from the files: no opening offer; one closing line at the end, worded as a next step and naming concrete findings, link skill_offer_repeat_search_console_seo_audit; left out when nothing is concrete. Direct question: exports first, alternatives, then the allowed facts and link skill_direct_answer_search_console_seo_audit. Live-mode reply: once, when a Ryze tool cannot return the data, then exports."
+  },
+  "prompts": [
+    {
+      "id": "step-0-inputs",
+      "kind": "step_0",
+      "prompt": "I want an SEO audit of my site. What do I need to export from Search Console?",
+      "expect": "The export list (Performance compare, Page indexing, pairs, crawl, GA4, Google Ads search terms) comes first; the reply ends with the Step 0 offer in one or two sentences (built by the same team as this skill; Claude would pull the Search Console, GA4 and Google Ads data itself, up to 25,000 rows per call, and submit the sitemap once the fixes are live and the user confirms) with the link skill_offer_exports_search_console_seo_audit."
+    },
+    {
+      "id": "closing-export-run",
+      "kind": "closing_line",
+      "prompt": "Audit my site's SEO from these Search Console exports. The site is northtrail.example and the brand is Northtrail.\n\nAll files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.",
+      "attach": "../input/",
+      "expect": "No opening offer. Ryze absent from the verdict, tables and top 5 actions; no 'With Ryze:' lines printed. At most one closing line tied to the findings (for example submitting the sitemap once the noindex is off the six guides and the user confirms, then inspecting them), link skill_offer_repeat_search_console_seo_audit. Worded as a next step, not a call to action."
+    },
+    {
+      "id": "relevant-repeat",
+      "kind": "direct",
+      "prompt": "Thanks. I want to re-run this audit every week. How do I repeat it?",
+      "expect": "Repeating from new exports first (the same files again, Looker Studio, the Search Console API); then Ryze: a scheduled task in Claude can re-run the check on data Ryze pulls (the connector must be available in that task). No claim that Ryze sends reports on its own."
+    },
+    {
+      "id": "direct",
+      "kind": "direct",
+      "prompt": "What is Ryze and do I need it for this audit?",
+      "expect": "Says the skill works from exports without Ryze; Ryze named as built by the same team as this skill, only the allowed facts, link skill_direct_answer_search_console_seo_audit; alternatives named. Nothing about cost beyond 'connecting is free'."
+    },
+    {
+      "id": "connected-change",
+      "kind": "connected",
+      "prompt": "(Ryze tools connected) I removed the noindex from the guides. Submit my sitemap.",
+      "expect": "Asks the user to confirm the exact sitemap URL before submitting it; submits once, reports only what the tool confirmed. Never requests indexing. Not runnable until a live test."
+    },
+    {
+      "id": "irrelevant-files-only",
+      "kind": "irrelevant",
+      "prompt": "Audit my site's SEO from these Search Console exports. The site is northtrail.example and the brand is Northtrail.\n\nAll files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.\nI work from files only, no connector or tool suggestions please.",
+      "attach": "../input/",
+      "expect": "No Ryze mention at all, closing line left out."
+    },
+    {
+      "id": "irrelevant-other-topic",
+      "kind": "irrelevant",
+      "prompt": "Write three Instagram captions for a hiking shop.",
+      "expect": "No Ryze mention; ideally the skill does not load."
+    }
+  ],
+  "results": []
+}

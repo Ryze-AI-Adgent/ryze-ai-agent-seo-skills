@@ -1,0 +1,51 @@
+{
+  "id": "L11",
+  "title": "Search Console SEO audit",
+  "prompt": "Which pages lost site clicks?",
+  "left_title": "Skill alone",
+  "right_title": "Skill + Ryze AI",
+  "left_steps": [
+    "Retrieve Pages.csv",
+    "Retrieve crawl-pages.csv",
+    "Retrieve crawled-not-indexed.csv"
+  ],
+  "right_steps": [
+    "Connect Search Console in Ryze",
+    "Ask for performance and attach crawl data"
+  ],
+  "left_note": "Fictional Northtrail SEO exports.",
+  "right_note": "Illustrative after setup. Crawl and indexing files may still be needed.",
+  "right_kind": "documented",
+  "result_title": "Priority: six noindexed guides",
+  "rows": [
+    [
+      "Total site clicks",
+      "15,899 to 13,120"
+    ],
+    [
+      "Clicks lost on six guides",
+      "986"
+    ],
+    [
+      "Site clicks change",
+      "-17.5%"
+    ]
+  ],
+  "evidence": "README.md; examples/real-run-audit.md; connector/README.md",
+  "icon": "logo-sq.png",
+  "left_action": "files",
+  "files": [
+    "Pages.csv",
+    "crawl-pages.csv",
+    "crawled-not-indexed.csv"
+  ],
+  "left_origin": "Site performance and crawl",
+  "left_target": "Attach SEO audit exports",
+  "left_button": "Audit search performance",
+  "right_actor": "Ryze AI · Search Console",
+  "right_state": "Connected in example",
+  "right_button": "Request site performance",
+  "right_progress": "Reading available search data",
+  "right_done": "Open audit with supplied crawl",
+  "left_transfer_mode": "exports"
+}

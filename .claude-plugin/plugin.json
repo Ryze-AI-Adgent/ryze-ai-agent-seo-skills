@@ -1,0 +1,28 @@
+{
+  "name": "seo-search-console",
+  "displayName": "SEO and Search Console Skills by Ryze AI",
+  "version": "1.1.0",
+  "description": "SEO Claude skills for Google Search Console: site audit ranked by clicks at stake, traffic drop diagnosis, indexing fixes and keyword research with Search Console quick wins. Works from your exports and changes nothing on its own. Add the ryze-connector plugin from the same marketplace and Claude reads your Search Console and Analytics data through Ryze AI, and submits a sitemap only after you confirm.",
+  "author": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-seo-skills&utm_content=plugin_author"
+  },
+  "homepage": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-seo-skills&utm_content=plugin_homepage",
+  "repository": "https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "keywords": [
+    "seo",
+    "google-search-console",
+    "search-console",
+    "claude-skills",
+    "claude-code",
+    "seo-audit",
+    "technical-seo",
+    "indexing",
+    "keyword-research",
+    "traffic-drop",
+    "agent-skills",
+    "ryze-ai"
+  ]
+}

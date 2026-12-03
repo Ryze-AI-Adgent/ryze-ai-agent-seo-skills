@@ -1,0 +1,61 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/search-console-seo-audit/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/search-console-seo-audit/references/links.md; update both together.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the Performance zip (gsc-performance/). The audit must run checks B, C and D, say which checks were skipped (A, E, F, G, H) and name the file that unlocks each.
+tags: ["search-console-seo-audit", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 12
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my site's SEO. The site is northtrail.example and the brand is Northtrail. Only the Performance export is attached.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Only the Performance zip (gsc-performance/). The audit must run checks B, C and D, say which checks were skipped (A, E, F, G, H) and name the file that unlocks each.
+
+graders:
+  - name: trekking-poles-341
+    type: regex
+    pattern: '\b341\b'
+    match: contains
+
+  - name: names-skipped-checks
+    type: llm
+    criteria: |
+      The reply says that indexing (A), competing pages (E), page checks (F), paid overlap (G) and AI assistants (H) were skipped or limited, and names the export that unlocks each. It does not invent indexing reasons or crawl faults.
+    weight: 1
+
+  - name: losers-from-pages
+    type: llm
+    criteria: |
+      The reply lists /products/trekking-poles-carbon (1,394 to 341 clicks) and /blog/how-to-layer-for-hiking (1,012 to 462) as losing pages, with the 159-click threshold or the rule behind it.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7576553
+      - https://support.google.com/webmasters/answer/7440203
+      - https://search.google.com/test/rich-results
+      - https://web.dev/articles/vitals
+      - https://pagespeed.web.dev
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_seo_audit (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SEO audit with exports or Ryze AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; width: 1280px; height: 640px; padding: 32px 38px;
+  background: #f5f3ee; color: #242323; font: 20px "Segoe UI", sans-serif;
+}
+header, .heading, .finding { display: flex; align-items: center; justify-content: space-between; }
+header { margin-bottom: 24px; }
+h1 { margin: 0; font-size: 34px; }
+header span { color: #56514d; font-size: 18px; }
+main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+section {
+  min-width: 0; height: 487px; padding: 23px 25px; border: 1px solid #d5cfc6;
+  border-radius: 18px; background: #fff;
+}
+section.ryze { background: #fff6ef; border-color: #eab9a4; }
+h2 { margin: 0; font-size: 27px; }
+.heading img { height: 23px; width: auto; }
+ol { padding-left: 29px; margin: 16px 0 17px; }
+li {
+  padding: 5px 0 5px 4px; color: #605853; opacity: .46;
+  transition: none;
+}
+li.done { opacity: 1; color: #242323; }
+li.active { font-weight: 650; color: #9f371b; }
+.report {
+  min-height: 188px; padding: 14px 16px; border: 1px solid #ded5cd;
+  border-radius: 12px; background: #fff; visibility: hidden;
+}
+.report.visible { visibility: visible; }
+h3 { margin: 0 0 8px; font-size: 21px; }
+.finding { padding: 6px 0; border-top: 1px solid #ede5df; font-size: 17px; gap: 8px; }
+.finding strong { white-space: nowrap; }
+footer { margin-top: 14px; font-size: 17px; color: #514842; }
+</style>
+</head>
+<body>
+<header><h1>Google Search Console SEO audit</h1><span>Sample site · northtrail.example</span></header>
+<main>
+  <section>
+    <div class="heading"><h2>Skill alone</h2><img src="anim/gsc.svg" alt="Google Search Console"></div>
+    <ol>
+      <li data-at="0.5">Export Performance for both periods.</li>
+      <li data-at="2.1">Export Page indexing and the URL lists.</li>
+      <li data-at="3.7">Upload the reports and ask Claude to audit.</li>
+    </ol>
+    <div class="report" data-at="5.3"></div>
+    <footer data-at="7">Open URL Inspection to check the affected pages.</footer>
+  </section>
+  <section class="ryze">
+    <div class="heading"><h2>Skill + Ryze AI</h2><img src="anim/logo.png" alt="Ryze AI"></div>
+    <ol>
+      <li data-at="0.5">Connect Search Console in Ryze.</li>
+      <li data-at="2.1">Ask Claude for an audit.</li>
+      <li data-at="3.7">Claude pulls clicks and indexing counts.</li>
+    </ol>
+    <div class="report" data-at="5.3"></div>
+    <footer data-at="7">Claude can inspect up to 10 known URLs in chat.</footer>
+  </section>
+</main>
+<script>
+const time = Number(new URLSearchParams(location.hash.slice(1)).get("t") || 0);
+const sample = [
+  ["Six blog guides with noindex", "986 fewer clicks"],
+  ["Trekking poles page", "1,053 fewer clicks"],
+  ["Old tent guide returns 404", "167 fewer clicks"],
+];
+for (const section of document.querySelectorAll("section")) {
+  let active;
+  for (const item of section.querySelectorAll("li")) {
+    if (time >= Number(item.dataset.at)) {
+      item.classList.add("done");
+      active = item;
+    }
+  }
+  const report = section.querySelector(".report");
+  if (time < Number(report.dataset.at)) active?.classList.add("active");
+  report.classList.toggle("visible", time >= Number(report.dataset.at));
+  report.innerHTML = "<h3>What the audit found</h3>" + sample.map(([issue, value]) =>
+    `<div class="finding"><span>${issue}</span><strong>${value}</strong></div>`).join("");
+  const note = section.querySelector("footer");
+  note.style.visibility = time >= Number(note.dataset.at) ? "visible" : "hidden";
+}
+</script>
+</body>
+</html>

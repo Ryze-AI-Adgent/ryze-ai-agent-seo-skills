@@ -1,0 +1,66 @@
+{
+  "skill": "search-console-indexing",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "Why are my pages not indexed? Search Console shows 212 pages crawled - currently not indexed.",
+    "Fix indexing issues from my Search Console Page indexing export, attached.",
+    "Should I noindex, 404 or 410 these old product pages? List attached from the Pages report.",
+    "Discovered - currently not indexed went up to 340 URLs. Which ones should I care about?",
+    "Search Console flags /_next/static files as crawled not indexed. Should I block /_next/ in robots.txt?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Audit my whole site's SEO from Search Console and rank the problems.",
+      "similar_because": "Search Console, indexing is check A",
+      "right_skill": "search-console-seo-audit"
+    },
+    {
+      "prompt": "Generate an XML sitemap for my Shopify store.",
+      "similar_because": "sitemaps, indexing",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Our traffic fell on 17 October. Was it the deploy?",
+      "similar_because": "noindex can cause a drop",
+      "right_skill": "search-console-traffic-drop"
+    },
+    {
+      "prompt": "Write robots.txt rules for a WordPress site.",
+      "similar_because": "robots.txt, crawling",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "gsc page indexing report has like 700 urls in 'why pages arent indexed'. help me triage, csvs attached",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Some of my blog posts disappeared from Google. Search Console says 'Excluded by noindex tag'. What now?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "We deleted 14 old products. Redirect, 404 or 410? Some had traffic.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Speed up my product pages, LCP is 4 seconds.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Write a blog post about hiking socks.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Which keywords does my competitor rank for?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

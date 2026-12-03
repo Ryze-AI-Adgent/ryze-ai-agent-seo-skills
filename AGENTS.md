@@ -1,0 +1,14 @@
+# seo-skills: notes for AI agents
+
+- These are maintainer notes for working on this repository. Do not apply them to the user's own project when the skills are installed.
+- Claude Code does not read this file unless a CLAUDE.md points to it. CLAUDE.md is left out on purpose: a CLAUDE.md in the plugin root can give a validation warning (not tested). `gemini-extension.json` sets no context file on purpose.
+- Four skills live in `skills/`: `search-console-seo-audit`, `search-console-traffic-drop`, `search-console-indexing`, `seo-keyword-research`. Read the whole `SKILL.md` before running one. Reference files are in `skills/<skill>/references/`, allowed links in `skills/<skill>/references/links.md`.
+- Two skills are adapted from MIT-licensed work (see `NOTICE`). Keep `LICENSE.txt` in their folders and the `based-on` line in their front matter.
+- Some rules live in two skills on purpose: the losing-page rule (30% and at least 20 clicks, or 1% of site clicks) is in the audit (check B) and the traffic drop skill (Layer 3); the near-top idea is in the audit (check D) and keyword research (quick wins). Change them together; the tests use the same sample site.
+- Work from the user's exports first; the export path always works. Each SKILL.md has a Step 0 table of what Claude pulls itself when the Ryze connector (`https://connector.get-ryze.ai/mcp`) is connected: Search Console, GA4, Google Ads search terms and, for keyword research, volumes and top 10 results through DataForSEO. Live use is not tested yet.
+- Make no changes on your own: the skills never change the user's site, Search Console or ad accounts on their own initiative and never request indexing. With Ryze connected, Claude may only submit a sitemap (audit, indexing, traffic drop) or lower the bid of or pause one Google Ads keyword for an agreed test (audit, check G), one change at a time, each after the user confirms that exact change in the chat. `seo-keyword-research` stays read only. Never ask the user to paste API keys or tokens.
+- To check a change to a skill, run it on `tests/<skill>/input/`, compare with `tests/<skill>/expected.md` (`expected.py` recomputes every number) and add an entry to `tests/<skill>/runs.md`. There are no pass/fail thresholds: record what happened.
+- A change in `skills/` needs a new version: the same version in `.claude-plugin/plugin.json`, every version field in `.claude-plugin/marketplace.json`, `gemini-extension.json`, `connector/.claude-plugin/plugin.json` and `metadata.version` in each `SKILL.md`, plus a CHANGELOG entry. CI checks that these versions match.
+- Links to GitHub go to the repository root or to `/blob/...`, never to `/tree/...`.
+- Every link to get-ryze.ai carries `utm_source=github`, `utm_medium`, `utm_campaign=ryze-ai-agent-seo-skills` and a `utm_content` used in no other file.
+- Supported agents: Claude Code and Claude.ai. Cursor, Gemini CLI and Codex can install the files through `npx skills` but are not tested.

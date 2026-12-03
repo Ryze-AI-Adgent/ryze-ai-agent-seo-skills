@@ -1,0 +1,66 @@
+{
+  "skill": "search-console-seo-audit",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "Audit my site's SEO from my Search Console data. I can export the Performance report and Page indexing.",
+    "Which pages on my site should I fix first for SEO? Search Console export attached (Queries.csv, Pages.csv, Dates.csv).",
+    "Find SEO quick wins in my Search Console: queries on page two, low CTR titles, pages competing for the same query.",
+    "Do an SEO health check of northtrail.example from these Search Console and GA4 exports.",
+    "Run a Claude Code SEO audit on real Search Console data, not a crawl. Files attached."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Our organic clicks dropped 20% starting 14 October. What happened?",
+      "similar_because": "SEO, Search Console, losing clicks",
+      "right_skill": "search-console-traffic-drop"
+    },
+    {
+      "prompt": "Search Console says 212 pages are crawled but not indexed. Which ones matter?",
+      "similar_because": "Search Console, indexing is check A of the audit",
+      "right_skill": "search-console-indexing"
+    },
+    {
+      "prompt": "Give me keyword ideas for new blog posts about trekking poles.",
+      "similar_because": "SEO, Search Console quick wins",
+      "right_skill": "seo-keyword-research"
+    },
+    {
+      "prompt": "Write a meta description for our hiking boots page.",
+      "similar_because": "titles and snippets are part of check C",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "my gsc numbers look meh. can you go through the exports (attached zip) and tell me what to work on this month?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "I have the Search Console compare export and the page indexing table. Rank the problems by how many clicks they cost.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is it worth bidding on Google Ads for terms where we already rank #1 organically? Search terms and GSC queries attached, plus the rest of the GSC export.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Make me a content calendar for Q1 for our outdoor blog.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Fix the robots.txt so Googlebot can crawl /blog/.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Why did our Google Ads CPC go up last month?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

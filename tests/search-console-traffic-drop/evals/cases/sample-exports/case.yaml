@@ -1,0 +1,85 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/search-console-traffic-drop/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/search-console-traffic-drop/references/links.md; update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/search-console-traffic-drop/input/ with the request from prompt.md. Expected findings and numbers are in expected.md.
+tags: ["search-console-traffic-drop", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Our organic traffic is down since mid-October. Why? The site is northtrail.example and the brand is Northtrail. We had a theme update on 1 September and shipped a new blog template on 14 October.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Two drops start around 10 Sep (-11.6%) and 17 Oct (-18.6%). The trekking poles canonical is a lead for September. The six noindexed blog guides and 14 Oct template are the strongest lead for October. GA4 moves with Search Console (-18.4% in October). Last year's changes are +0.4% and -0.3%. In the three-month comparison, /blog/ and /products/ carry the drop. Countries and devices move with the site. Brand +4.5%, non-brand -27.5%.
+
+graders:
+  - name: before-4235
+    type: regex
+    pattern: '4[,.]?235'
+    match: contains
+
+  - name: after-3449
+    type: regex
+    pattern: '3[,.]?449'
+    match: contains
+
+  - name: ga4-18-4
+    type: regex
+    pattern: '18[.,]4\s*%'
+    match: contains
+
+  - name: ly-0-3
+    type: regex
+    pattern: '0[.,]3\s*%'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_traffic_drop)'
+    match: not_contains
+
+  - name: two-steps-found
+    type: llm
+    criteria: |
+      The reply finds two drops (around 10 September and around 17 October), not one, and gives a cause for each: the canonical on the trekking poles page and the noindex on the blog guides.
+    weight: 1
+
+  - name: mechanism-not-date
+    type: llm
+    criteria: |
+      The reply ties the October drop to the noindex tag shown in the indexing list and the crawl, not only to the deploy date, and marks the noindexed and 404 pages needs_validation instead of advising rewrites.
+    weight: 1
+
+  - name: season-ruled-out
+    type: llm
+    criteria: |
+      The reply compares the same weeks one year earlier and says season explains almost nothing.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7576553
+      - https://support.google.com/webmasters/answer/7440203
+      - https://status.search.google.com/
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_traffic_drop (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

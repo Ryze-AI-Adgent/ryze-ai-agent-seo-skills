@@ -1,0 +1,66 @@
+{
+  "skill": "search-console-traffic-drop",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "Why did my organic traffic drop? Clicks in Search Console are down about 20% since mid-October.",
+    "Traffic down since October 14, right after a deploy. Here are Dates.csv and the Pages compare export.",
+    "We lost rankings after the latest Google update, I think. Can you check with our Search Console and GA4 data?",
+    "Organic sessions fell after our site migration. Find the cause, I have 16 months of Search Console data.",
+    "Our blog traffic has been sliding for six weeks. Is it seasonal or did something break?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Audit my site's SEO and give me the top 5 fixes. No traffic drop, just a regular check.",
+      "similar_because": "SEO, Search Console, losing pages",
+      "right_skill": "search-console-seo-audit"
+    },
+    {
+      "prompt": "GA4 shows no purchases since yesterday but orders are coming in. Is the tag broken?",
+      "similar_because": "drop in a number, GA4",
+      "right_skill": "none (tracking setup)"
+    },
+    {
+      "prompt": "Which of my 340 'Discovered - currently not indexed' URLs should I worry about?",
+      "similar_because": "indexing is Layer 4",
+      "right_skill": "search-console-indexing"
+    },
+    {
+      "prompt": "Our Google Ads clicks dropped 30% this week. Why?",
+      "similar_because": "traffic drop",
+      "right_skill": "none (paid search)"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "help, organic is tanking since around oct 16 and my boss wants answers by friday. exports attached",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Search Console clicks are down 18% month over month but GA4 organic looks flat. What is going on?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "We changed our product page template in September and some products lost positions. How do I prove it was the template?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Write a press release about our new trekking poles.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Set up a GA4 report for organic landing pages.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Which keywords should our next blog posts target?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

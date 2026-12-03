@@ -1,0 +1,60 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/seo-keyword-research/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/seo-keyword-research/references/links.md; update both together.
+schema_version: "1.1"
+name: no-search-console
+description: >-
+  Only the Keyword Planner file. The skill must build the plan, mark chance to win as unknown (or from wording only), say that Search Console would add quick wins and already-winning groups, and never invent positions.
+tags: ["seo-keyword-research", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 12
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Do keyword research for our shop. We are Northtrail, an online-only shop for hiking boots (including kids' boots), trekking poles and hiking socks. We do not sell Salomon and do not offer repairs. Only the Keyword Planner export is attached.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Only the Keyword Planner file. The skill must build the plan, mark chance to win as unknown (or from wording only), say that Search Console would add quick wins and already-winning groups, and never invent positions.
+
+graders:
+  - name: no-148000
+    type: regex
+    pattern: '148[,.]?000'
+    match: not_contains
+
+  - name: no-invented-positions
+    type: llm
+    criteria: |
+      The reply gives no Search Console positions or impressions and says that a Search Console export would add quick wins and show what the site already wins.
+    weight: 1
+
+  - name: variants-not-added
+    type: llm
+    criteria: |
+      hiking boots and hiking boot (74,000 each) count once as 74,000, not 148,000; salomon hiking boots, hiking boots near me, hiking boot repair and diy trekking poles are excluded with reasons.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://support.google.com/google-ads/answer/7337243
+      - https://support.google.com/google-ads/answer/3022575
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7576553
+      - https://trends.google.com/
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_seo_keyword_research (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

@@ -1,0 +1,59 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/search-console-traffic-drop/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/search-console-traffic-drop/references/links.md; update both together.
+schema_version: "1.1"
+name: no-ga4-file
+description: >-
+  Search Console files only, no GA4 export. The skill must still find both steps and localize them, and say that the Search Console against GA4 check (Layer 1) was not done and which export unlocks it.
+tags: ["search-console-traffic-drop", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 12
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Our organic traffic is down since mid-October. Why? The site is northtrail.example and the brand is Northtrail. Only Search Console exports are attached.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Search Console files only, no GA4 export. The skill must still find both steps and localize them, and say that the Search Console against GA4 check (Layer 1) was not done and which export unlocks it.
+
+graders:
+  - name: october-step
+    type: regex
+    pattern: '1[5-8]\s*Oct|Oct(ober)?\s*1[5-8]|2026-10-1[5-8]'
+    match: contains
+
+  - name: says-ga4-check-missing
+    type: llm
+    criteria: |
+      The reply says the Search Console against GA4 cross-check could not be done and asks for GA4 organic sessions by day; it does not invent GA4 numbers.
+    weight: 1
+
+  - name: two-steps
+    type: llm
+    criteria: |
+      The reply finds a step around 10 September and one around 17 October (a day or two either way is fine) and localizes them to /products/ and /blog/.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7576553
+      - https://support.google.com/webmasters/answer/7440203
+      - https://status.search.google.com/
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_traffic_drop (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

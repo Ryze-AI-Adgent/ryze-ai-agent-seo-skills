@@ -1,0 +1,61 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/search-console-indexing/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/search-console-indexing/references/links.md; update both together.
+schema_version: "1.1"
+name: no-pages-file
+description: >-
+  Only the indexing exports, without Pages.csv or the sitemap. The skill must not invent clicks; it sorts by reason and page type, says P1 needs Pages.csv to confirm traffic, and asks for it.
+tags: ["search-console-indexing", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 12
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Search Console says 689 pages are not indexed. Which ones matter? Only the Page indexing exports are attached.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Only the indexing exports, without Pages.csv or the sitemap. The skill must not invent clicks; it sorts by reason and page type, says P1 needs Pages.csv to confirm traffic, and asks for it.
+
+graders:
+  - name: no-click-numbers
+    type: regex
+    pattern: '\b(850|512|412|375|288|262|175)\b clicks'
+    match: not_contains
+
+  - name: asks-for-pages
+    type: llm
+    criteria: |
+      The reply says it cannot tell which URLs had clicks without Pages.csv (and the sitemap list) and asks for them; it does not state click numbers for any URL.
+    weight: 1
+
+  - name: server-errors-first
+    type: llm
+    criteria: |
+      The reply still treats the two 5xx URLs as urgent and calls filter, sort and /_next/static URLs normal or low priority.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7440203
+      - https://support.google.com/webmasters/answer/7576553
+      - https://support.google.com/webmasters/answer/9012289
+      - https://developers.google.com/search/docs/crawling-indexing/block-indexing
+      - https://developers.google.com/search/apis/indexing-api/v3/quickstart
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_indexing (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

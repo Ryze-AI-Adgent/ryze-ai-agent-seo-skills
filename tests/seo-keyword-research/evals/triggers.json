@@ -1,0 +1,66 @@
+{
+  "skill": "seo-keyword-research",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs.",
+  "runs": 3,
+  "should_trigger": [
+    "Do keyword research for my hiking gear shop. Keyword Planner export and Search Console queries attached.",
+    "What should I write about next? Here is my Keyword Planner CSV.",
+    "Cluster these keywords into pages and tell me which ones we can actually win.",
+    "Find SEO keywords where we already rank on page two in Search Console and could move up.",
+    "Build a content plan from this keyword list for an online outdoor store."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which pages lost clicks last quarter and why?",
+      "similar_because": "Search Console, positions",
+      "right_skill": "search-console-seo-audit"
+    },
+    {
+      "prompt": "Find negative keywords in my Google Ads search terms report.",
+      "similar_because": "keywords, exclusions",
+      "right_skill": "none (Google Ads)"
+    },
+    {
+      "prompt": "Write a 1,500-word article on how to break in hiking boots.",
+      "similar_because": "keywords, content",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Track my rankings for 20 keywords every week.",
+      "similar_because": "keywords, positions",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "we sell trekking poles and socks online. what keywords should we go after? planner csv + gsc queries attached",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Group these 30 keywords so each group is one page, and don't double count the search volume.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is 'hiking boots' or 'waterproof hiking boots' the better page to build first for us?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Audit our site's technical SEO.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Write five Google Ads headlines for hiking socks.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Why did organic traffic drop in October?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

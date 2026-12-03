@@ -1,0 +1,87 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills case.yaml files, as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/ and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/search-console-seo-audit/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/search-console-seo-audit/references/links.md; update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/search-console-seo-audit/input/ with the request from prompt.md. Expected findings and numbers are in expected.md.
+tags: ["search-console-seo-audit", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my site's SEO from these Search Console exports. The site is northtrail.example and the brand is Northtrail.
+
+    All files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Site clicks 15,899 to 13,120 (-17.5%) from Dates.csv. Indexing: six blog guides with noindex (2,699 clicks before), /blog/old-tent-guide 404, two 5xx URLs. Losers (threshold 159): trekking poles page, layering guide, sandals (season), two noindexed guides, old tent guide. C: five flags, top 'how to clean hiking boots' 125 a month (scenario). D yardstick 12.73% from 17 queries. E: best hiking boots split 56.7/43.3. G: two test candidates, upper bound 1,400.60. H: 572 of 35,046 sessions (1.6%).
+
+graders:
+  - name: site-clicks-13120
+    type: regex
+    pattern: '13[,.]?120'
+    match: contains
+
+  - name: noindex-clicks-2699
+    type: regex
+    pattern: '2[,.]?699'
+    match: contains
+
+  - name: yardstick-12-73
+    type: regex
+    pattern: '12[.,]73'
+    match: contains
+
+  - name: upper-bound-1400
+    type: regex
+    pattern: '1[,.]?400[.,]60|1[,.]?401'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_seo_audit)'
+    match: not_contains
+
+  - name: indexing-first
+    type: llm
+    criteria: |
+      The verdict names the six noindexed blog guides as the biggest problem and calls the 404 of /blog/old-tent-guide and the two 5xx URLs critical. Filter, sort and /_next/static URLs are called normal or low priority.
+    weight: 1
+
+  - name: scenarios-apart
+    type: llm
+    criteria: |
+      Figures from checks C and D are labelled scenarios and are not added to the confirmed losses; 'how to layer for hiking' is not counted twice (B and C).
+    weight: 1
+
+  - name: paid-is-a-test
+    type: llm
+    criteria: |
+      merino hiking socks and lightweight hiking backpack are suggested as a test with a stop rule, not a cut; the brand term is not cut; 'kids hiking boots' is 'not found in this export', not a confirmed content gap.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://search.google.com/search-console
+      - https://support.google.com/webmasters/answer/7576553
+      - https://support.google.com/webmasters/answer/7440203
+      - https://search.google.com/test/rich-results
+      - https://web.dev/articles/vitals
+      - https://pagespeed.web.dev
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-seo-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-seo-skills&utm_content=skill_offer_repeat_search_console_seo_audit (at most once, as the closing line)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1
