@@ -24,7 +24,7 @@
 
 ## Workflow preview
 
-<!-- RYZE_VIDEO_ATTACHMENT -->
+https://github.com/user-attachments/assets/4d5cbe6d-850f-46d1-9a7d-a0205cf30898
 
 <p align="center"><img src="assets/features/skill-and-ryze.gif" width="1280" height="640" alt="Ryze AI - SEO Claude Skills for Google Search Console workflow comparison"></p>
 
